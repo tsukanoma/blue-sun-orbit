@@ -1,8 +1,6 @@
 
 
-
-https://github.com/user-attachments/assets/cb6c04d2-4a8f-4444-bb19-9eb99864381e
-
+https://github.com/user-attachments/assets/ca53a92b-65fc-4001-bf00-44a967ed4904
 
 
 # 🌌 Blue Sun for Orbit Launcher
