@@ -1,35 +1,38 @@
-
-
 https://github.com/user-attachments/assets/7cc407c8-8536-4f23-8537-64667fe1cf68
 
+# 🌌 Blue Sun for Orbit Launcher
 
+A custom blue star theme with live animated GLSL rays for **[Orbit Launcher](https://github.com/SunqdXX/OrbitLauncher)**.
 
-# Blue Sun for Orbit Launcher
+## 📦 Dependencies & Base Setup (Arch Linux)
 
-A custom blue star theme with live animated GLSL rays for **Orbit Launcher**.
+1. **Install required system packages:**
+   ```bash
+   sudo pacman -S --needed base-devel cmake git qt6-base qt6-declarative qt6-svg qt6-wayland layer-shell-qt quickshell assimp qt6-quick3d qt6-shadertools qt6-5compat
+   ```
 
-## Dependencies & Installation (Arch Linux)
+2. **Install Orbit Launcher:**
+   ```bash
+   git clone https://github.com/SunqdXX/OrbitLauncher
+   cd OrbitLauncher
+   ./install.sh
+   ```
 
-1. Install required system packages:
+## 🚀 Theme Installation
 
-```bash
-sudo pacman -S --needed base-devel cmake git qt6-base qt6-declarative qt6-svg qt6-wayland layer-shell-qt quickshell assimp qt6-quick3d qt6-shadertools qt6-5compat
+1. **Clone this repository and run the setup script:**
+   ```bash
+   git clone https://github.com/tsukanoma/blue-sun-orbit
+   cd blue-sun-orbit
+   ./restore.sh
+   ```
 
-git clone https://github.com/SunqdXX/OrbitLauncher
-cd OrbitLauncher
-./install.sh
+2. **Update your compositor config:**
+   Replace your current launcher keybind command with:
+   ```text
+   ~/.local/bin/orbit-toggle
+   ```
 
+## 💡 Note
+> The animated rays are enabled automatically when `planet = blue_sun` is set in `~/.config/orbit/orbit.conf`. For other planets, the launcher opens in standard mode.
 
-## Installation
-
-1. Clone the repository and run the installer:
-```bash
-git clone https://github.com/tsukanoma/blue-sun-orbit
-cd blue-sun-orbit
-./restore.sh
-```
-
-2. Replace your launcher command in your compositor configuration with `~/.local/bin/orbit-toggle`.
-
-## Note
-The animated rays are enabled automatically when `planet = blue_sun` is set in `~/.config/orbit/orbit.conf`. For other planets, the launcher opens in standard mode.
