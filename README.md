@@ -9,7 +9,7 @@ https://github.com/user-attachments/assets/7cc407c8-8536-4f23-8537-64667fe1cf68
 A custom blue star theme with live animated GLSL rays for **Orbit Launcher**.
 
 ## Dependencies
-* `orbit`
+* `orbitlauncher`
 * `quickshell`
 * `niri`
 
