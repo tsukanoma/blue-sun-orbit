@@ -36,20 +36,18 @@ if kill -0 "$ORBIT_PID" 2>/dev/null; then
     ) &
     WATCH_PID=$!
     (
-        sleep 0.25
         while kill -0 "$ORBIT_PID" 2>/dev/null; do
-            case "$(niri msg -j layers 2>/dev/null)" in
-                *"\"orbit\""*) ;;
-                *) break ;;
-            esac
+            if [ -n "$(pgrep -P "$ORBIT_PID" 2>/dev/null)" ]; then
+                kill -9 "$QS_PID" 2>/dev/null
+                pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
+                break
+            fi
             sleep 0.015
         done
-        kill -9 "$QS_PID" 2>/dev/null
-        pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
     ) &
-    LAYER_WATCH_PID=$!
+    CHILD_WATCH_PID=$!
     wait "$ORBIT_PID"
-    kill "$WATCH_PID" "$LAYER_WATCH_PID" 2>/dev/null
+    kill "$WATCH_PID" "$CHILD_WATCH_PID" 2>/dev/null
     pkill -P "$WATCH_PID" 2>/dev/null
     kill -9 "$QS_PID" 2>/dev/null
     pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
