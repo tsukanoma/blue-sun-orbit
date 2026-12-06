@@ -18,16 +18,19 @@ if kill -0 "$ORBIT_PID" 2>/dev/null; then
     quickshell -p "$QS_DIR" >/dev/null 2>&1 &
     QS_PID=$!
     (
-        sleep 0.20
-        niri msg event-stream 2>/dev/null | while IFS= read -r line; do
-            case "$line" in
-                *"Window focus changed"*|*"Workspace activated"*|*"Overview toggled"*)
-                    kill -9 "$QS_PID" 2>/dev/null
-                    pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
-                    break
-                    ;;
-            esac
-        done
+        sleep 0.25
+        niri msg event-stream 2>/dev/null | {
+            read -r _
+            while IFS= read -r line; do
+                case "$line" in
+                    *"Window focus changed: Some("*|*"Workspace activated"*|*"Overview toggled"*)
+                        kill -9 "$QS_PID" 2>/dev/null
+                        pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
+                        break
+                        ;;
+                esac
+            done
+        }
     ) &
     WATCH_PID=$!
     wait "$ORBIT_PID"
