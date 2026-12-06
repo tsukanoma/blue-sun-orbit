@@ -8,9 +8,17 @@ https://github.com/user-attachments/assets/7cc407c8-8536-4f23-8537-64667fe1cf68
 
 A custom blue star theme with live animated GLSL rays for **Orbit Launcher**.
 
-## Dependencies
-* `orbitlauncher`
-* `quickshell`
+## Dependencies & Installation (Arch Linux)
+
+1. Install required system packages:
+
+```bash
+sudo pacman -S --needed base-devel cmake git qt6-base qt6-declarative qt6-svg qt6-wayland layer-shell-qt quickshell assimp qt6-quick3d qt6-shadertools qt6-5compat
+
+git clone https://github.com/SunqdXX/OrbitLauncher
+cd OrbitLauncher
+./install.sh
+
 
 ## Installation
 
