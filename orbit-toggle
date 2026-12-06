@@ -24,7 +24,7 @@ if kill -0 "$ORBIT_PID" 2>/dev/null; then
                 *"Window focus changed: None"*)
                     ARMED=1
                     ;;
-                *"Window focus changed: Some("*|*"Window opened or changed"*)
+                *"Window focus changed: Some("*|*"Windows changed:"*)
                     if [ "$ARMED" -eq 1 ]; then
                         kill -9 "$QS_PID" 2>/dev/null
                         pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
@@ -35,19 +35,8 @@ if kill -0 "$ORBIT_PID" 2>/dev/null; then
         done
     ) &
     WATCH_PID=$!
-    (
-        while kill -0 "$ORBIT_PID" 2>/dev/null; do
-            if [ -n "$(pgrep -P "$ORBIT_PID" 2>/dev/null)" ]; then
-                kill -9 "$QS_PID" 2>/dev/null
-                pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
-                break
-            fi
-            sleep 0.015
-        done
-    ) &
-    CHILD_WATCH_PID=$!
     wait "$ORBIT_PID"
-    kill "$WATCH_PID" "$CHILD_WATCH_PID" 2>/dev/null
+    kill "$WATCH_PID" 2>/dev/null
     pkill -P "$WATCH_PID" 2>/dev/null
     kill -9 "$QS_PID" 2>/dev/null
     pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
