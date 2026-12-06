@@ -1,43 +1,6 @@
 #!/usr/bin/env bash
 QS_DIR="$HOME/.config/quickshell/orbit-corona"
-CONF="$HOME/.config/orbit/orbit.conf"
-ORBIT_BIN="$(command -v orbit || echo "$HOME/.local/bin/orbit")"
-if pgrep -x "orbit" > /dev/null; then
-    pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
-    pkill -x "orbit" 2>/dev/null
-    exit 0
-fi
-PLANET=$(grep -E "^[[:space:]]*planet[[:space:]]*=" "$CONF" | head -n 1 | cut -d"=" -f2 | tr -d "[:space:]")
-if [ "$PLANET" != "blue_sun" ]; then
-    exec "$ORBIT_BIN"
-fi
-"$ORBIT_BIN" &
-ORBIT_PID=$!
-sleep 0.21
-if kill -0 "$ORBIT_PID" 2>/dev/null; then
+if ! qs ipc -p "$QS_DIR" call orbit toggle >/dev/null 2>&1; then
     quickshell -p "$QS_DIR" >/dev/null 2>&1 &
-    QS_PID=$!
-    (
-        ARMED=0
-        niri msg event-stream 2>/dev/null | while IFS= read -r line; do
-            case "$line" in
-                *"Window focus changed: None"*)
-                    ARMED=1
-                    ;;
-                *"Window focus changed: Some("*|*"Windows changed:"*)
-                    if [ "$ARMED" -eq 1 ]; then
-                        kill -9 "$QS_PID" 2>/dev/null
-                        pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
-                        break
-                    fi
-                    ;;
-            esac
-        done
-    ) &
-    WATCH_PID=$!
-    wait "$ORBIT_PID"
-    kill "$WATCH_PID" 2>/dev/null
-    pkill -P "$WATCH_PID" 2>/dev/null
-    kill -9 "$QS_PID" 2>/dev/null
-    pkill -9 -f "[q]uickshell -p.*orbit-corona" 2>/dev/null
+    for _ in $(seq 1 40); do sleep 0.05; qs ipc -p "$QS_DIR" call orbit toggle >/dev/null 2>&1 && exit 0; done
 fi
