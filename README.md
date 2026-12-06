@@ -1,0 +1,22 @@
+# Blue Sun for Orbit Launcher
+
+A custom blue star theme with live animated GLSL rays for **Orbit Launcher**.
+
+## Dependencies
+* `orbit`
+* `quickshell`
+* `niri`
+
+## Installation
+
+1. Clone the repository and run the installer:
+```bash
+git clone https://github.com/tsukanoma/blue-sun-orbit
+cd blue-sun-orbit
+./restore.sh
+```
+
+2. Replace your launcher command in your compositor configuration with `~/.local/bin/orbit-toggle`.
+
+## Note
+The animated rays are enabled automatically when `planet = blue_sun` is set in `~/.config/orbit/orbit.conf`. For other planets, the launcher opens in standard mode.
