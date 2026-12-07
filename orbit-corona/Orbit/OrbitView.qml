@@ -99,18 +99,20 @@ Item {
     Rectangle {
         id: searchWrapper
 
-        color: (GraphicsInfo.api !== GraphicsInfo.Software && root.config.resolvedPlanet === "blue_sun") ? "transparent" : root.config.cSearch
+        color: (GraphicsInfo.api !== GraphicsInfo.Software && (root.config.resolvedPlanet === "blue_sun" || root.config.resolvedPlanet === "iceplanet" || root.config.resolvedPlanet === "earth" || root.config.resolvedPlanet === "moon" || root.config.resolvedPlanet === "csilla" || root.config.resolvedPlanet === "deathstar")) ? "transparent" : root.config.cSearch
         radius: height / 2
 
         ShaderEffect {
             id: searchGlowShader
             anchors.fill: parent
-            visible: GraphicsInfo.api !== GraphicsInfo.Software && root.config.resolvedPlanet === "blue_sun"
-            fragmentShader: Qt.resolvedUrl("search_glow.frag.qsb")
+            visible: GraphicsInfo.api !== GraphicsInfo.Software && (root.config.resolvedPlanet === "blue_sun" || root.config.resolvedPlanet === "iceplanet" || root.config.resolvedPlanet === "earth" || root.config.resolvedPlanet === "moon" || root.config.resolvedPlanet === "csilla" || root.config.resolvedPlanet === "deathstar")
+            fragmentShader: Qt.resolvedUrl(root.config.resolvedPlanet === "iceplanet" ? "ice_search_glow.frag.qsb" : (root.config.resolvedPlanet === "earth" ? "earth_search_glow.frag.qsb" : (root.config.resolvedPlanet === "moon" ? "moon_search_glow.frag.qsb" : (root.config.resolvedPlanet === "csilla" ? "csilla_search_glow.frag.qsb" : (root.config.resolvedPlanet === "deathstar" ? "deathstar_search_glow.frag.qsb" : "search_glow.frag.qsb")))))
             property real time: 0
             property real boxW: width
             property real boxH: height
             property real typing: search.text.length > 0 ? 1.0 : 0.0
+            property real firePulse: sphere.deathStarFire || 0
+            Behavior on firePulse { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
             Behavior on typing { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             NumberAnimation on time {
                 running: searchGlowShader.visible && root.visible
@@ -133,7 +135,7 @@ Item {
             anchors.leftMargin: root.padding
 
             name: "search"
-            color: root.config.cIcon
+            color: root.config.resolvedPlanet === "iceplanet" ? "#b8e4fa" : (root.config.resolvedPlanet === "earth" ? "#7cc8ff" : (root.config.resolvedPlanet === "moon" ? "#d4dae4" : (root.config.resolvedPlanet === "csilla" ? "#6ce4ff" : (root.config.resolvedPlanet === "deathstar" ? "#7ef0a6" : root.config.cIcon))))
             pointSize: root.config.iconFontSize
         }
 
@@ -153,8 +155,8 @@ Item {
             Text {
                 anchors.fill: search
                 visible: !search.text && !search.preeditText
-                text: root.config.placeholder
-                color: root.config.cPlaceholder
+                text: root.config.resolvedPlanet === "iceplanet" ? "pierce the ice" : (root.config.resolvedPlanet === "earth" ? "explore the world" : (root.config.resolvedPlanet === "moon" ? "walk the lunar dust" : (root.config.resolvedPlanet === "csilla" ? "enter the chiss ascendancy" : (root.config.resolvedPlanet === "deathstar" ? "that's no moon" : root.config.placeholder))))
+                color: root.config.resolvedPlanet === "iceplanet" ? "#88b8d4" : (root.config.resolvedPlanet === "earth" ? "#88b4d8" : (root.config.resolvedPlanet === "moon" ? "#98a0ae" : (root.config.resolvedPlanet === "csilla" ? "#7eb6d4" : (root.config.resolvedPlanet === "deathstar" ? "#8c9aa8" : root.config.cPlaceholder))))
                 font: search.font
                 renderType: Text.NativeRendering
                 textFormat: Text.PlainText
@@ -170,7 +172,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
 
                 clip: true
-                color: root.config.cText
+                color: root.config.resolvedPlanet === "iceplanet" ? "#eef9ff" : (root.config.resolvedPlanet === "earth" ? "#f4f8ff" : (root.config.resolvedPlanet === "moon" ? "#f2f5fa" : (root.config.resolvedPlanet === "csilla" ? "#eefbff" : (root.config.resolvedPlanet === "deathstar" ? "#eef4f8" : root.config.cText))))
                 selectionColor: Qt.alpha(root.config.cPrimary, 0.35)
                 selectedTextColor: root.config.cText
                 selectByMouse: true
@@ -190,7 +192,7 @@ Item {
                     property bool disableBlink
 
                     width: 2
-                    color: root.config.cPrimary
+                    color: root.config.resolvedPlanet === "iceplanet" ? "#7fd4ff" : (root.config.resolvedPlanet === "earth" ? "#64b8ff" : (root.config.resolvedPlanet === "moon" ? "#c8d2e3" : (root.config.resolvedPlanet === "csilla" ? "#5cd6ff" : (root.config.resolvedPlanet === "deathstar" ? "#4ce886" : root.config.cPrimary))))
                     radius: 2
 
                     Connections {
@@ -275,7 +277,7 @@ Item {
             }
 
             name: "close"
-            color: root.config.cIcon
+            color: root.config.resolvedPlanet === "iceplanet" ? "#b8e4fa" : (root.config.resolvedPlanet === "earth" ? "#7cc8ff" : (root.config.resolvedPlanet === "moon" ? "#d4dae4" : (root.config.resolvedPlanet === "csilla" ? "#6ce4ff" : (root.config.resolvedPlanet === "deathstar" ? "#7ef0a6" : root.config.cIcon))))
             pointSize: root.config.iconFontSize
 
             MouseArea {

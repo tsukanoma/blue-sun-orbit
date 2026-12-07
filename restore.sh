@@ -16,3 +16,5 @@ sleep 0.2
 nohup quickshell -p ~/.config/quickshell/orbit-corona >/dev/null 2>&1 &
 
 echo "Установка завершена."
+
+cp -f "$DIR/orbit-planet" ~/.local/bin/orbit-planet && chmod +x ~/.local/bin/orbit-planet

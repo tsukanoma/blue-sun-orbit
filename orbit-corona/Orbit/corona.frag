@@ -7,7 +7,11 @@ layout(std140, binding = 0) uniform buf {
     float time;
     float starR;
 };
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+float hash(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
 float noise(vec2 p) {
     vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
@@ -17,17 +21,21 @@ float fbm(vec2 p) {
     for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.06; a *= 0.5; }
     return v;
 }
+mat2 rot2(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 void main() {
     vec2 uv = qt_TexCoord0 * 2.0 - 1.0;
     float dist = length(uv);
     float rStar = starR * 2.0;
     if (dist < rStar * 0.96 || dist > 1.0) discard;
+    float t = mod(time, 628.3185);
     float outDist = clamp((dist - rStar) / (1.0 - rStar), 0.0, 1.0);
     vec2 dir = normalize(uv + vec2(1e-5));
     vec2 tang = vec2(-dir.y, dir.x);
-    float curl = (fbm(uv * 3.8 + vec2(time * 0.03, -time * 0.025)) - 0.5) * 1.45;
-    vec2 p1 = uv * 4.6 + tang * (outDist * 1.35 + curl * 0.65) - dir * (time * 0.055);
-    vec2 p2 = uv * 8.2 - tang * (outDist * 1.15 - curl * 0.5) + vec2(time * 0.035, -time * 0.04);
+    vec2 ruv1 = rot2(t * 0.025) * uv;
+    vec2 ruv2 = rot2(-t * 0.018) * uv;
+    float curl = (fbm(ruv1 * 3.8 + vec2(t * 0.02, -t * 0.015)) - 0.5) * 1.45;
+    vec2 p1 = ruv1 * 4.6 + tang * (outDist * 1.35 + curl * 0.65) + vec2(t * 0.03, -t * 0.022);
+    vec2 p2 = ruv2 * 8.2 - tang * (outDist * 1.15 - curl * 0.5) + vec2(-t * 0.025, t * 0.03);
     float plasma1 = fbm(p1);
     float plasma2 = fbm(p2);
     float wisps = pow(clamp(plasma1 * 0.6 + plasma2 * 0.4, 0.0, 1.0), 1.35);

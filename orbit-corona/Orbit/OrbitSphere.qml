@@ -8,6 +8,31 @@ import QtQuick.Effects
 // selected result to face you.
 Item {
     id: root
+    property real deathStarFire: 0
+    property vector2d deathStarHit: Qt.vector2d(root.cx + root.orbitR, root.cy - root.orbitR)
+    property real dsCluster: 0
+    Timer {
+        id: dsImpactDelay
+        interval: 1150
+        repeat: false
+        onTriggered: root.dsCluster = 0.0
+    }
+    Behavior on dsCluster {
+        enabled: root.config.resolvedPlanet === "deathstar"
+        NumberAnimation { duration: 950; easing.type: Easing.OutBack; easing.overshoot: 1.15 }
+    }
+    onActiveChanged: {
+        if (root.config.resolvedPlanet === "deathstar" && root.active && !root.searching) {
+            if (deathStar3D.item) deathStar3D.item.updateHitPoint();
+            dsCluster = 1.0;
+        } else if (!root.active) {
+            dsImpactDelay.stop();
+            dsCluster = 0.0;
+        }
+    }
+    onSearchingChanged: {
+        if (root.searching && dsCluster > 0) dsCluster = 0.0;
+    }
 
     required property OrbitConfig config
     required property var apps
@@ -263,8 +288,8 @@ Item {
             fragmentShader: Qt.resolvedUrl("blue_sun_sphere.frag.qsb")
             property real time: 0
             property real spinYaw: 0
-            property real yaw: root.config.planetFollowDrag ? root.yaw : spinYaw
-            property real pitch: root.config.planetFollowDrag ? root.pitch : root.config.restPitch
+            property real yaw: root.config.planetFollowDrag ? (root.yaw * 0.22) : spinYaw
+            property real pitch: root.config.planetFollowDrag ? (root.pitch * 0.22) : root.config.restPitch
             NumberAnimation on spinYaw {
                 running: blueSun3D.visible && root.active && !root.config.planetFollowDrag && root.config.idleSpeed !== 0
                 from: 0; to: 6.283185; duration: 55000; loops: Animation.Infinite
@@ -275,9 +300,139 @@ Item {
             }
         }
 
+        Loader {
+            id: deathStar3D
+            anchors.centerIn: parent
+            width: parent.width * 2.88
+            height: parent.height * 2.88
+            visible: !root.softwareRender && root.config.resolvedPlanet === "deathstar"
+            active: !root.softwareRender && root.config.resolvedPlanet === "deathstar"
+            source: Qt.resolvedUrl("DeathStar3D.qml")
+            property real spinYaw: 0
+            property real yaw: root.config.planetFollowDrag ? root.yaw : spinYaw
+            property real pitch: root.config.planetFollowDrag ? root.pitch : root.config.restPitch
+            onLoaded: {
+                if (item) {
+                    item.yaw = Qt.binding(function() { return deathStar3D.yaw; });
+                    item.pitch = Qt.binding(function() { return deathStar3D.pitch; });
+                    item.active = Qt.binding(function() { return deathStar3D.visible && root.active; });
+                    item.hitCluster = Qt.binding(function() { return root.dsCluster > 0.01 || dsImpactDelay.running; });
+                    item.targetScreenPos = Qt.binding(function() { return root.mapToItem(deathStar3D, root.cx - root.orbitR * 0.56, root.cy - root.orbitR * 1.18); });
+                    root.deathStarHit = Qt.binding(function() { return deathStar3D.mapToItem(root, item.hitPoint2D.x, item.hitPoint2D.y); });
+                    root.deathStarFire = Qt.binding(function() { if (item.mainBeamPower > 0.45 && root.dsCluster > 0.5 && !dsImpactDelay.running) dsImpactDelay.start(); return Math.min(1.0, item.subBeamGrow * 0.45 + item.coreGlow * 0.75 + item.mainBeamPower * 1.15); });
+                }
+            }
+            property real spinFactor: root.deathStarFire > 0.04 ? 0.03 : 1.0
+            Behavior on spinFactor { NumberAnimation { duration: 450; easing.type: Easing.InOutQuad } }
+            FrameAnimation {
+                running: deathStar3D.visible && root.active && !root.config.planetFollowDrag && root.config.idleSpeed !== 0
+                onTriggered: deathStar3D.spinYaw = (deathStar3D.spinYaw + frameTime * (6.283185 / 280.0) * deathStar3D.spinFactor) % 6.283185
+            }
+        }
+
+        ShaderEffect {
+            id: csillaPlanet3D
+            anchors.centerIn: parent
+            width: parent.width * 0.93
+            height: parent.height * 0.93
+            visible: !root.softwareRender && root.config.resolvedPlanet === "csilla"
+            fragmentShader: Qt.resolvedUrl("csilla_planet.frag.qsb")
+            property variant texDiffuse: Image { source: (root.config.resolvedPlanet === "csilla" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/csilla/diffuse.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texLights: Image { source: (root.config.resolvedPlanet === "csilla" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/csilla/lights.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texClouds: Image { source: (root.config.resolvedPlanet === "csilla" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/csilla/clouds.png")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texBump: Image { source: (root.config.resolvedPlanet === "csilla" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/csilla/bump.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texRough: Image { source: (root.config.resolvedPlanet === "csilla" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/csilla/roughness.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property real time: 0
+            property real spinYaw: 0
+            property real yaw: root.config.planetFollowDrag ? root.yaw : spinYaw
+            property real pitch: root.config.planetFollowDrag ? root.pitch : root.config.restPitch
+            NumberAnimation on spinYaw {
+                running: csillaPlanet3D.visible && root.active && !root.config.planetFollowDrag && root.config.idleSpeed !== 0
+                from: 0; to: 6.283185; duration: 68000; loops: Animation.Infinite
+            }
+            NumberAnimation on time {
+                running: csillaPlanet3D.visible && root.active
+                from: 0; to: 6283.18; duration: 450000; loops: Animation.Infinite
+            }
+        }
+
+        ShaderEffect {
+            id: moonPlanet3D
+            anchors.centerIn: parent
+            width: parent.width * 0.90
+            height: parent.height * 0.90
+            visible: !root.softwareRender && root.config.resolvedPlanet === "moon"
+            fragmentShader: Qt.resolvedUrl("moon_planet.frag.qsb")
+            property variant texDiffuse: Image { source: (root.config.resolvedPlanet === "moon" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/moon_hd/diffuse.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texBump: Image { source: (root.config.resolvedPlanet === "moon" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/moon_hd/bump.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property real time: 0
+            property real spinYaw: 0
+            property real yaw: root.config.planetFollowDrag ? root.yaw : spinYaw
+            property real pitch: root.config.planetFollowDrag ? root.pitch : root.config.restPitch
+            NumberAnimation on spinYaw {
+                running: moonPlanet3D.visible && root.active && !root.config.planetFollowDrag && root.config.idleSpeed !== 0
+                from: 0; to: 6.283185; duration: 1920000; loops: Animation.Infinite
+            }
+            NumberAnimation on time {
+                running: moonPlanet3D.visible && root.active
+                from: 0; to: 6283.18; duration: 450000; loops: Animation.Infinite
+            }
+        }
+
+        ShaderEffect {
+            id: earthPlanet3D
+            anchors.centerIn: parent
+            width: parent.width * 0.93
+            height: parent.height * 0.93
+            visible: !root.softwareRender && root.config.resolvedPlanet === "earth"
+            fragmentShader: Qt.resolvedUrl("earth_planet.frag.qsb")
+            property variant texDiffuse: Image { source: (root.config.resolvedPlanet === "earth" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/earth_hd/diffuse.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texNight: Image { source: (root.config.resolvedPlanet === "earth" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/earth_hd/night.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texClouds: Image { source: (root.config.resolvedPlanet === "earth" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/earth_hd/clouds.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texWater: Image { source: (root.config.resolvedPlanet === "earth" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/earth_hd/water.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texBump: Image { source: (root.config.resolvedPlanet === "earth" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/earth_hd/bump.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property real time: 0
+            property real spinYaw: 0
+            property real yaw: root.config.planetFollowDrag ? root.yaw : spinYaw
+            property real pitch: root.config.planetFollowDrag ? root.pitch : root.config.restPitch
+            NumberAnimation on spinYaw {
+                running: earthPlanet3D.visible && root.active && !root.config.planetFollowDrag && root.config.idleSpeed !== 0
+                from: 0; to: 6.283185; duration: 65000; loops: Animation.Infinite
+            }
+            NumberAnimation on time {
+                running: earthPlanet3D.visible && root.active
+                from: 0; to: 6283.18; duration: 450000; loops: Animation.Infinite
+            }
+        }
+
+        ShaderEffect {
+            id: icePlanet3D
+            anchors.centerIn: parent
+            width: parent.width * 0.93
+            height: parent.height * 0.93
+            visible: !root.softwareRender && root.config.resolvedPlanet === "iceplanet"
+            fragmentShader: Qt.resolvedUrl("ice_planet.frag.qsb")
+            property variant texDiffuse: Image { source: (root.config.resolvedPlanet === "iceplanet" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/iceplanet/diffuse.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texClouds: Image { source: (root.config.resolvedPlanet === "iceplanet" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/iceplanet/clouds.png")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texBump: Image { source: (root.config.resolvedPlanet === "iceplanet" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/iceplanet/bump.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property variant texRough: Image { source: (root.config.resolvedPlanet === "iceplanet" ? Qt.resolvedUrl("file://" + root.config.expand("~/.config/orbit/planets/iceplanet/roughness.jpg")) : ""); smooth: true; mipmap: true; asynchronous: true; visible: false }
+            property real time: 0
+            property real spinYaw: 0
+            property real yaw: root.config.planetFollowDrag ? root.yaw : spinYaw
+            property real pitch: root.config.planetFollowDrag ? root.pitch : root.config.restPitch
+            NumberAnimation on spinYaw {
+                running: icePlanet3D.visible && root.active && !root.config.planetFollowDrag && root.config.idleSpeed !== 0
+                from: 0; to: 6.283185; duration: 65000; loops: Animation.Infinite
+            }
+            NumberAnimation on time {
+                running: icePlanet3D.visible && root.active
+                from: 0; to: 6283.18; duration: 450000; loops: Animation.Infinite
+            }
+        }
+
         MultiEffect {
             anchors.fill: parent
-            visible: !root.softwareRender && root.config.resolvedPlanet !== "blue_sun"
+            visible: !root.softwareRender && root.config.resolvedPlanet !== "blue_sun" && root.config.resolvedPlanet !== "iceplanet" && root.config.resolvedPlanet !== "earth" && root.config.resolvedPlanet !== "moon" && root.config.resolvedPlanet !== "csilla" && root.config.resolvedPlanet !== "deathstar"
             source: planetTexture
             maskEnabled: true
             maskSource: planetMask
@@ -318,7 +473,9 @@ Item {
         }
 
         Canvas {
-            anchors.fill: parent
+            anchors.centerIn: parent
+            width: parent.width * ((root.config.resolvedPlanet === "iceplanet" || root.config.resolvedPlanet === "earth" || root.config.resolvedPlanet === "csilla") ? 0.93 : (root.config.resolvedPlanet === "moon" ? 0.90 : (root.config.resolvedPlanet === "blue_sun" ? 0.8562 : 1.0)))
+            height: width
             visible: root.config.vignette
             renderStrategy: Canvas.Cooperative
             onWidthChanged: requestPaint()
@@ -403,15 +560,30 @@ Item {
             readonly property bool inFront: pp.z > 0.05
             readonly property bool highlighted: root.searching && index === root.selected
 
-            x: root.cx + pp.x * root.orbitR - width / 2
-            y: root.cy - pp.y * root.orbitR - height / 2
-            z: pp.z
+            readonly property int shellIdx: Math.max(0, index - 1)
+            readonly property int shellCount: Math.max(1, root.fCount - 1)
+            readonly property real sY: index === 0 ? 0.0 : (1.0 - 2.0 * (shellIdx + 0.5) / shellCount)
+            readonly property real sRadXZ: index === 0 ? 0.0 : Math.sqrt(Math.max(0.0, 1.0 - sY * sY))
+            readonly property real sTheta: shellIdx * 2.399963
+            readonly property real sX: index === 0 ? 0.0 : Math.cos(sTheta) * sRadXZ
+            readonly property real sZ: index === 0 ? 1.0 : Math.sin(sTheta) * sRadXZ
+            readonly property real planetR: root.orbitR * 0.21
+            readonly property real targetX: root.cx - root.orbitR * 0.56 + sX * planetR - width / 2
+            readonly property real targetY: root.cy - root.orbitR * 1.18 + sY * planetR - height / 2
+            readonly property real orbX: root.cx + pp.x * root.orbitR - width / 2
+            readonly property real orbY: root.cy - pp.y * root.orbitR - height / 2
+            readonly property real kClust: (root.config.resolvedPlanet === "deathstar") ? root.dsCluster : 0
+            x: orbX * (1.0 - kClust) + targetX * kClust
+            y: orbY * (1.0 - kClust) + targetY * kClust
+            z: pp.z * (1.0 - kClust) + (0.60 + sZ * 0.25) * kClust
             width: root.orbitR * (root.rings ? root.config.ringTileSize : root.config.tileSize)
             height: width
             // Only the hover bump is animated; depth already moves continuously
             property real hoverScale: mouse.containsMouse ? 1.15 : 1
-            scale: (0.5 + 0.7 * depth) * hoverScale
-            opacity: Math.max(0, Math.min(1, (pp.z + 0.35) * 3)) * (0.35 + 0.65 * depth)
+            readonly property real planetScale: index === 0 ? 0.58 : (0.40 + 0.16 * ((sZ + 1.0) * 0.5))
+            readonly property real planetOpacity: index === 0 ? 1.0 : (0.55 + 0.45 * ((sZ + 1.0) * 0.5))
+            scale: ((0.5 + 0.7 * depth) * (1.0 - kClust) + planetScale * kClust) * hoverScale
+            opacity: Math.max(0, Math.min(1, (pp.z + 0.35) * 3)) * (0.35 + 0.65 * depth) * (1.0 - kClust) + planetOpacity * kClust
             visible: opacity > 0.001
 
             Behavior on hoverScale {

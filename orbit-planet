@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+import os, sys, tty, termios, re
+
+CONF_PATH = os.path.expanduser("~/.config/orbit/orbit.conf")
+PLANETS = [
+    ("deathstar", "Death Star"),
+    ("blue_sun",  "Blue Sun"),
+    ("earth",     "Earth HD"),
+    ("moon",      "Moon HD"),
+    ("iceplanet", "Ice Planet"),
+    ("csilla",    "Csilla"),
+]
+
+def get_current():
+    if not os.path.exists(CONF_PATH):
+        return "deathstar"
+    txt = open(CONF_PATH, encoding="utf-8").read()
+    m = re.search(r"^planet\s*=\s*(\S+)", txt, re.M)
+    return m.group(1) if m else "deathstar"
+
+def set_planet(name):
+    os.makedirs(os.path.dirname(CONF_PATH), exist_ok=True)
+    txt = open(CONF_PATH, encoding="utf-8").read() if os.path.exists(CONF_PATH) else ""
+    if re.search(r"^planet\s*=.*$", txt, re.M):
+        txt = re.sub(r"^planet\s*=.*$", f"planet = {name}", txt, count=1, flags=re.M)
+    else:
+        txt = f"planet = {name}\n" + txt
+    open(CONF_PATH, "w", encoding="utf-8").write(txt)
+
+def read_key():
+    fd = sys.stdin.fileno()
+    old = termios.tcgetattr(fd)
+    try:
+        tty.setraw(fd)
+        ch = sys.stdin.read(1)
+        if ch == "\x1b":
+            ch2 = sys.stdin.read(1)
+            if ch2 == "[":
+                ch3 = sys.stdin.read(1)
+                if ch3 == "A": return "UP"
+                if ch3 == "B": return "DOWN"
+            return "ESC"
+        if ch in ("\r", "\n"): return "ENTER"
+        if ch in ("q", "Q", "\x03"): return "ESC"
+        if ch == "k": return "UP"
+        if ch == "j": return "DOWN"
+        return ""
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, old)
+
+def main():
+    cur = get_current()
+    keys = [p[0] for p in PLANETS]
+    idx = keys.index(cur) if cur in keys else 0
+
+    if len(sys.argv) > 1:
+        arg = sys.argv[1].lower()
+        if arg == "next":
+            chosen = keys[(idx + 1) % len(keys)]
+            set_planet(chosen)
+            print(f"Планета переключена: {chosen}")
+            return
+        elif arg == "prev":
+            chosen = keys[(idx - 1) % len(keys)]
+            set_planet(chosen)
+            print(f"Планета переключена: {chosen}")
+            return
+        else:
+            set_planet(arg)
+            print(f"Планета установлена: {arg}")
+            return
+
+    sys.stdout.write("\033[?25l")
+    try:
+        while True:
+            sys.stdout.write("\033[2J\033[H")
+            sys.stdout.write("\033[1;36m  ORBIT — Выбор планеты (↑/↓ — выбор, Enter — применить, Esc — выход)\033[0m\r\n\r\n")
+            for i, (code, label) in enumerate(PLANETS):
+                active_mark = " \033[1;32m[активна]\033[0m" if code == cur else ""
+                if i == idx:
+                    sys.stdout.write(f"  \033[1;30;42m ▶ {label:<16} \033[0m{active_mark}\r\n")
+                else:
+                    sys.stdout.write(f"    \033[0;37m{label:<16}\033[0m{active_mark}\r\n")
+            sys.stdout.flush()
+
+            k = read_key()
+            if k == "UP":
+                idx = (idx - 1) % len(PLANETS)
+            elif k == "DOWN":
+                idx = (idx + 1) % len(PLANETS)
+            elif k == "ENTER":
+                chosen = PLANETS[idx][0]
+                set_planet(chosen)
+                sys.stdout.write("\033[2J\033[H\033[?25h")
+                print(f"\033[1;32m✓ Выбрана планета:\033[0m {PLANETS[idx][1]}")
+                return
+            elif k == "ESC":
+                sys.stdout.write("\033[2J\033[H\033[?25h")
+                return
+    finally:
+        sys.stdout.write("\033[?25h")
+
+if __name__ == "__main__":
+    main()
