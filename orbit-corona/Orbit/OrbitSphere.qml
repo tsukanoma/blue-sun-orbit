@@ -420,7 +420,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 radius: root.config.tileRadius
-                color: Qt.alpha(root.config.cTile, app.highlighted ? 1 : root.config.tileOpacity)
+                color: Qt.alpha(root.config.cTile, root.config.tileOpacity)
                 border.width: 0
                 border.color: "transparent"
 
