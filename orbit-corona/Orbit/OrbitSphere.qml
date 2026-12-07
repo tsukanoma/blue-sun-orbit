@@ -239,9 +239,40 @@ Item {
             layer.enabled: !root.softwareRender
         }
 
+        ShaderEffect {
+            id: blueSunCorona
+            anchors.centerIn: parent
+            width: parent.width * 1.34
+            height: parent.height * 1.34
+            visible: !root.softwareRender && root.config.resolvedPlanet === "blue_sun"
+            fragmentShader: Qt.resolvedUrl("corona.frag.qsb")
+            property real time: 0
+            property real starR: 0.319
+            NumberAnimation on time {
+                running: blueSunCorona.visible && root.active
+                from: 0; to: 6283.18; duration: 450000; loops: Animation.Infinite
+            }
+        }
+
+        ShaderEffect {
+            id: blueSun3D
+            anchors.centerIn: parent
+            width: parent.width * 0.8562
+            height: parent.height * 0.8562
+            visible: !root.softwareRender && root.config.resolvedPlanet === "blue_sun"
+            fragmentShader: Qt.resolvedUrl("blue_sun_sphere.frag.qsb")
+            property real time: 0
+            property real yaw: root.yaw
+            property real pitch: root.pitch
+            NumberAnimation on time {
+                running: blueSun3D.visible && root.active
+                from: 0; to: 6283.18; duration: 450000; loops: Animation.Infinite
+            }
+        }
+
         MultiEffect {
             anchors.fill: parent
-            visible: !root.softwareRender
+            visible: !root.softwareRender && root.config.resolvedPlanet !== "blue_sun"
             source: planetTexture
             maskEnabled: true
             maskSource: planetMask
@@ -390,8 +421,8 @@ Item {
                 anchors.fill: parent
                 radius: root.config.tileRadius
                 color: Qt.alpha(root.config.cTile, app.highlighted ? 1 : root.config.tileOpacity)
-                border.width: app.highlighted ? 2 : 0
-                border.color: root.config.cPrimary
+                border.width: 0
+                border.color: "transparent"
 
                 Image {
                     anchors.centerIn: parent

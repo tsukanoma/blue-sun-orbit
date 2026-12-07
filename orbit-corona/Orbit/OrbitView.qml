@@ -99,8 +99,24 @@ Item {
     Rectangle {
         id: searchWrapper
 
-        color: root.config.cSearch
+        color: (GraphicsInfo.api !== GraphicsInfo.Software && root.config.resolvedPlanet === "blue_sun") ? "transparent" : root.config.cSearch
         radius: height / 2
+
+        ShaderEffect {
+            id: searchGlowShader
+            anchors.fill: parent
+            visible: GraphicsInfo.api !== GraphicsInfo.Software && root.config.resolvedPlanet === "blue_sun"
+            fragmentShader: Qt.resolvedUrl("search_glow.frag.qsb")
+            property real time: 0
+            property real boxW: width
+            property real boxH: height
+            property real typing: search.text.length > 0 ? 1.0 : 0.0
+            Behavior on typing { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            NumberAnimation on time {
+                running: searchGlowShader.visible && root.visible
+                from: 0; to: 6283.18; duration: 450000; loops: Animation.Infinite
+            }
+        }
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom

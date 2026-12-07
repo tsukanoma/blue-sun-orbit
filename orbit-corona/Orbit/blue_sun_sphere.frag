@@ -56,7 +56,7 @@ void main() {
     float z = sqrt(1.0 - rClamped * rClamped);
     vec3 n = vec3(uv.x, -uv.y, z);
     float edge = 1.0 - smoothstep(0.992 - aa * 1.6, 0.992 + aa * 0.4, r);
-    vec3 pos3d = rotY(yaw) * rotX(-pitch) * n;
+    vec3 pos3d = rotY(yaw) * rotX(pitch) * n;
     vec3 flow = vec3(time * 0.008, -time * 0.006, time * 0.007);
     vec3 q = vec3(fbm3(pos3d * 2.6 + flow),
                   fbm3(pos3d * 2.6 + vec3(5.2, 1.3, 2.8) - flow * 0.8),
