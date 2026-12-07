@@ -25,8 +25,8 @@ A custom blue star theme with live animated GLSL rays for **[Orbit Launcher](htt
 
 1. **Clone this repository and run the setup script:**
    ```bash
-   git clone https://github.com/tsukanoma/blue-sun-orbit
-   cd blue-sun-orbit
+   git clone https://github.com/tsukanoma/bsu-orbit
+   cd bsu-orbit
    ./restore.sh
    ```
 
