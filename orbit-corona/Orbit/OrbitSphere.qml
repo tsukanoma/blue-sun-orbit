@@ -262,8 +262,13 @@ Item {
             visible: !root.softwareRender && root.config.resolvedPlanet === "blue_sun"
             fragmentShader: Qt.resolvedUrl("blue_sun_sphere.frag.qsb")
             property real time: 0
-            property real yaw: root.yaw
-            property real pitch: root.pitch
+            property real spinYaw: 0
+            property real yaw: root.config.planetFollowDrag ? root.yaw : spinYaw
+            property real pitch: root.config.planetFollowDrag ? root.pitch : root.config.restPitch
+            NumberAnimation on spinYaw {
+                running: blueSun3D.visible && root.active && !root.config.planetFollowDrag && root.config.idleSpeed !== 0
+                from: 0; to: 6.283185; duration: 55000; loops: Animation.Infinite
+            }
             NumberAnimation on time {
                 running: blueSun3D.visible && root.active
                 from: 0; to: 6283.18; duration: 450000; loops: Animation.Infinite

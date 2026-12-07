@@ -50,6 +50,7 @@ QtObject {
     // ---- motion ----------------------------------------------------------
     property real idleSpeed: 0.12       // rad/s the orbit drifts on its own
     property real restPitch: -0.35      // tilt the orbit settles back to
+    property bool planetFollowDrag: false
     property real dragSensitivity: 1.6
     property bool animations: true
     property real animSpeed: 1          // 2 = twice as fast, 0.5 = half speed
@@ -270,7 +271,7 @@ QtObject {
         }
     }
 
-    readonly property list<string> _configKeys: ["size", "minSize", "maxSize", "padding", "orbitRadius", "tileSize", "ringTileSize", "iconScale", "tileRadius", "searchWidth", "searchHeight", "searchPadding", "showLabels", "planet", "planetsDir", "orbitStyle", "planetSpin", "planetResolution", "vignette", "planetBackground", "idleSpeed", "restPitch", "dragSensitivity", "animations", "animSpeed", "maxFps", "searchOpacity", "placeholder", "fontFamily", "fontSize", "labelFontSize", "iconFontSize", "themeFile", "themeMode", "primary", "surfaceContainer", "textColour", "iconColour", "placeholderColour", "searchColour", "tileColour", "tileOpacity", "labelBackground", "labelOpacity", "labelColour", "maxApps", "favouriteApps", "hiddenApps", "specialPrefix", "launchPrefix", "terminal", "closeOnLaunch", "sortByFrequency", "stateDir", "monitor", "backdropOpacity", "backdropColour", "layer", "namespace", "blur", "blurIgnoreAlpha", "closeOnFocusLoss", "verticalOffset", "iconTheme", "renderer"]
+    readonly property list<string> _configKeys: ["size", "minSize", "maxSize", "padding", "orbitRadius", "tileSize", "ringTileSize", "iconScale", "tileRadius", "searchWidth", "searchHeight", "searchPadding", "showLabels", "planet", "planetsDir", "orbitStyle", "planetSpin", "planetResolution", "vignette", "planetBackground", "idleSpeed", "restPitch", "planetFollowDrag", "dragSensitivity", "animations", "animSpeed", "maxFps", "searchOpacity", "placeholder", "fontFamily", "fontSize", "labelFontSize", "iconFontSize", "themeFile", "themeMode", "primary", "surfaceContainer", "textColour", "iconColour", "placeholderColour", "searchColour", "tileColour", "tileOpacity", "labelBackground", "labelOpacity", "labelColour", "maxApps", "favouriteApps", "hiddenApps", "specialPrefix", "launchPrefix", "terminal", "closeOnLaunch", "sortByFrequency", "stateDir", "monitor", "backdropOpacity", "backdropColour", "layer", "namespace", "blur", "blurIgnoreAlpha", "closeOnFocusLoss", "verticalOffset", "iconTheme", "renderer"]
 
     Component.onCompleted: {
         const d = {};

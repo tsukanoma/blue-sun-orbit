@@ -14,7 +14,7 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) {
     float v = 0.0; float a = 0.5;
-    for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.05; a *= 0.5; }
+    for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.06; a *= 0.5; }
     return v;
 }
 void main() {
@@ -22,19 +22,23 @@ void main() {
     float dist = length(uv);
     float rStar = starR * 2.0;
     if (dist < rStar * 0.96 || dist > 1.0) discard;
-    float angle = atan(uv.y, uv.x);
     float outDist = clamp((dist - rStar) / (1.0 - rStar), 0.0, 1.0);
-    vec2 dir = vec2(cos(angle), sin(angle));
-    float n1 = fbm(dir * 9.0 + vec2(outDist * 2.2 - time * 0.12, time * 0.05));
-    float n2 = fbm(dir * 18.0 - vec2(time * 0.08, outDist * 3.0));
-    float plumes = n1 * 0.62 + n2 * 0.38;
-    float minRay = smoothstep(0.38, 0.0, outDist) * 0.36;
-    float glow = (exp(-outDist * 2.35) * (0.62 + 0.78 * plumes) + minRay) * pow(1.0 - outDist, 1.15);
-    vec3 darkBase = vec3(0.004, 0.025, 0.18);
-    vec3 pureSapphire = vec3(0.010, 0.065, 0.36);
-    vec3 royalBlue = vec3(0.032, 0.16, 0.56);
-    vec3 rayTone = mix(pureSapphire, royalBlue, clamp(glow * 1.1, 0.0, 1.0));
+    vec2 dir = normalize(uv + vec2(1e-5));
+    vec2 tang = vec2(-dir.y, dir.x);
+    float curl = (fbm(uv * 3.8 + vec2(time * 0.03, -time * 0.025)) - 0.5) * 1.45;
+    vec2 p1 = uv * 4.6 + tang * (outDist * 1.35 + curl * 0.65) - dir * (time * 0.055);
+    vec2 p2 = uv * 8.2 - tang * (outDist * 1.15 - curl * 0.5) + vec2(time * 0.035, -time * 0.04);
+    float plasma1 = fbm(p1);
+    float plasma2 = fbm(p2);
+    float wisps = pow(clamp(plasma1 * 0.6 + plasma2 * 0.4, 0.0, 1.0), 1.35);
+    float reach = mix(3.4, 1.9, plasma1);
+    float minLift = smoothstep(0.36, 0.0, outDist) * 0.32;
+    float glow = (exp(-outDist * reach) * (0.48 + 0.95 * wisps) + minLift) * pow(1.0 - outDist, 1.25);
+    vec3 darkBase = vec3(0.004, 0.024, 0.17);
+    vec3 pureSapphire = vec3(0.011, 0.072, 0.38);
+    vec3 royalBlue = vec3(0.036, 0.18, 0.58);
+    vec3 rayTone = mix(pureSapphire, royalBlue, clamp(glow * 1.15, 0.0, 1.0));
     vec3 col = mix(darkBase, rayTone, smoothstep(0.0, 0.28, outDist));
-    float alpha = clamp(glow * 1.15, 0.0, 0.95);
+    float alpha = clamp(glow * 1.05, 0.0, 0.94);
     fragColor = vec4(col * alpha, alpha) * qt_Opacity;
 }
