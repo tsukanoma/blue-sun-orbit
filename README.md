@@ -39,7 +39,6 @@ A custom blue star theme with live animated GLSL rays for **[Orbit Launcher](htt
 ## 💡 Note
 > The animated rays are enabled automatically when `planet = blue_sun` is set in `~/.config/orbit/orbit.conf`. For other planets, the launcher opens in standard mode.
 
+## Planet Switcher
 
-## Переключение планет
-
-Команда `orbit-planet` предназначена для смены планет.
+Use the `orbit-planet` command to switch between planets.

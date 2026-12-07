@@ -17,4 +17,4 @@ nohup quickshell -p ~/.config/quickshell/orbit-corona >/dev/null 2>&1 &
 
 echo "Установка завершена."
 
-cp -f "$DIR/orbit-planet" ~/.local/bin/orbit-planet && chmod +x ~/.local/bin/orbit-planet
+cp -f "$(dirname "$(readlink -f "$0")")/orbit-planet" ~/.local/bin/orbit-planet && chmod +x ~/.local/bin/orbit-planet
